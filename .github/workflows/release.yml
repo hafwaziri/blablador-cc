@@ -1,0 +1,27 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write # lets npm verify this workflow, so no npm token is stored
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - name: Check that the tag matches package.json
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+      - name: Publish, unless this version is already on npm
+        run: npm view "blablador-code@${TAG#v}" version || npm publish
+        env:
+          TAG: ${{ github.event.release.tag_name }}

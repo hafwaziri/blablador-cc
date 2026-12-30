@@ -1,0 +1,22 @@
+{
+  "name": "blablador-code",
+  "version": "1.0.0",
+  "description": "Run Claude Code on Helmholtz Blablador models, isolated from your normal Claude Code setup",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/hafwaziri/blablador-code.git" },
+  "homepage": "https://github.com/hafwaziri/blablador-code#readme",
+  "bugs": "https://github.com/hafwaziri/blablador-code/issues",
+  "bin": { "blablador-code": "dist/cli.js" },
+  "files": ["dist", "README.md", "LICENSE", "SECURITY.md"],
+  "engines": { "node": ">=22" },
+  "keywords": ["blablador", "helmholtz", "jsc", "claude-code", "llm"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:claude": "npm run build && node test/claude.mjs",
+    "test:live": "npm run build && node test/live.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^5.9.0" }
+}
