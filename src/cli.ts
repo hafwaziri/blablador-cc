@@ -255,6 +255,9 @@ async function main(argv: string[]): Promise<number> {
   }
 }
 
+// The reader may stop early, as in `blablador-code models | head`.
+process.stdout.on('error', (e: NodeJS.ErrnoException) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
+
 main(process.argv.slice(2)).then(
   (code) => { process.exitCode = code; },
   (e: unknown) => { note(`blablador-code: ${redact(e instanceof Error ? e.message : String(e))}`); process.exitCode = 1; },

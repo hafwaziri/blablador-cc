@@ -303,3 +303,13 @@ test('many sessions can start at the same moment', { skip: !posix }, async () =>
   const runs = await Promise.all(Array.from({ length: 12 }, (_, i) => cli(['--settings', `{"n":${i % 3}}`, 'hi'], { env })));
   for (const r of runs) assert.equal(r.code, 7, r.err);
 });
+
+test('a reader that stops early causes no error', { skip: !posix }, async () => {
+  await cli(['login'], { input: KEY });
+  const c = spawn(process.execPath, [CLI, 'status'], { env: { ...process.env, BLABLADOR_CODE_HOME: path.join(home, "it's cfg"), BLABLADOR_CODE_NO_KEYCHAIN: '1', BLABLADOR_BASE_URL: base } });
+  c.stdout.destroy();
+  let err = '';
+  c.stderr.on('data', (d) => { err += d; });
+  assert.equal(await new Promise((r) => c.on('close', r)), 0, err);
+  assert.equal(err, '');
+});
