@@ -77,7 +77,7 @@ class ApiError extends Error {
 }
 
 export function explainStatus(status: number, retryAfter?: string | null): string {
-  if (status === 401) return 'Blablador rejected the API key (401). It may have expired: run `blablador-code login`.';
+  if (status === 401) return 'Blablador rejected the API key (401). It may have expired: run `blablador-cc login`.';
   if (status === 403) return 'Blablador has blocked this key or account (403). Contact ai-support@fz-juelich.de.';
   if (status === 429) return `Rate limited (429). Wait ${retryAfter || '60'} seconds; retrying sooner makes the block longer.`;
   if (status === 503) return 'The model is temporarily unavailable (503). Try another one.';

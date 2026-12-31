@@ -8,7 +8,7 @@ export interface Config {
   privacy: boolean;
   /** Add Blablador's web search, OCR, reranking, image and audio tools to sessions. */
   tools: boolean;
-  /** Ask npm once a day whether a newer blablador-code exists. */
+  /** Ask npm once a day whether a newer blablador-cc exists. */
   updateCheck: boolean;
 }
 

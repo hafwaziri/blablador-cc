@@ -28,7 +28,7 @@ export function buildSession(input: {
   const notes: string[] = [];
   const need = (q: string): Model => {
     const m = resolveModel(catalog, expandPreset(q));
-    if (!m) throw new Error(`No Blablador chat model matches "${q}". Run \`blablador-code models\` to see the list.`);
+    if (!m) throw new Error(`No Blablador chat model matches "${q}". Run \`blablador-cc models\` to see the list.`);
     return m;
   };
 

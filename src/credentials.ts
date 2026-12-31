@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { file, writePrivate } from './paths.js';
 
-const SERVICE = 'blablador-code';
+const SERVICE = 'blablador-cc';
 const ACCOUNT = 'api-key';
 
 export type Source = 'environment' | 'keychain' | 'file';
@@ -15,20 +15,20 @@ function run(cmd: string, args: string[], input = ''): string | undefined {
 /** OS keychain through the system's own tool. Secrets go over stdin, never argv. */
 const keychain = {
   get(): string | undefined {
-    if (process.env.BLABLADOR_CODE_NO_KEYCHAIN) return undefined;
+    if (process.env.BLABLADOR_CC_NO_KEYCHAIN) return undefined;
     if (process.platform === 'darwin') return run('security', ['find-generic-password', '-s', SERVICE, '-a', ACCOUNT, '-w']) || undefined;
     if (process.platform === 'linux') return run('secret-tool', ['lookup', 'service', SERVICE, 'account', ACCOUNT]) || undefined;
     return undefined;
   },
   set(key: string): boolean {
-    if (process.env.BLABLADOR_CODE_NO_KEYCHAIN) return false;
+    if (process.env.BLABLADOR_CC_NO_KEYCHAIN) return false;
     if (process.platform === 'darwin') run('security', ['-i'], `add-generic-password -U -s ${SERVICE} -a ${ACCOUNT} -w ${key}\n`);
     else if (process.platform === 'linux') run('secret-tool', ['store', '--label', 'Blablador API key', 'service', SERVICE, 'account', ACCOUNT], key);
     else return false;
     return keychain.get() === key;
   },
   clear(): void {
-    if (process.env.BLABLADOR_CODE_NO_KEYCHAIN) return;
+    if (process.env.BLABLADOR_CC_NO_KEYCHAIN) return;
     if (process.platform === 'darwin') run('security', ['delete-generic-password', '-s', SERVICE, '-a', ACCOUNT]);
     if (process.platform === 'linux') run('secret-tool', ['clear', 'service', SERVICE, 'account', ACCOUNT]);
   },

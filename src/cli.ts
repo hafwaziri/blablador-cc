@@ -12,44 +12,44 @@ import { suggest } from './suggest.js';
 import { updateNotice } from './update.js';
 import { buildSession, formatWindow, type Session } from './session.js';
 
-const TOKEN_URL = 'https://token.blablador.fz-juelich.de/tokens/new?name=blablador-code&days=365';
+const TOKEN_URL = 'https://token.blablador.fz-juelich.de/tokens/new?name=blablador-cc&days=365';
 const say = (s = '') => process.stdout.write(s + '\n');
 const note = (s: string) => process.stderr.write(s + '\n');
 
 const HELP = `Claude Code on Helmholtz Blablador models
 
 Start
-  blablador-code                          open a session in this folder
-  blablador-code "fix the failing test"   open a session with a first message
-  blablador-code --resume                 pick up an earlier chat
-  blablador-code -p "explain this repo"   print one answer and exit
+  blablador-cc                            open a session in this folder
+  blablador-cc "fix the failing test"     open a session with a first message
+  blablador-cc --resume                   pick up an earlier chat
+  blablador-cc -p "explain this repo"     print one answer and exit
 
 Choose a model
   /model                                  inside a session
-  blablador-code --model kimi             any name from \`blablador-code models\`, or:
+  blablador-cc --model kimi               any name from \`blablador-cc models\`, or:
 ${Object.entries(PRESETS).map(([k, v]) => `    ${k.padEnd(12)}${v.about}`).join('\n')}
 
 Set up and fix
-  blablador-code setup                    store your key and choose a default model
-  blablador-code models                   list the available models
-  blablador-code status                   show the current configuration
-  blablador-code doctor                   find problems
-  blablador-code login, logout            replace or remove the key
-  blablador-code import                   copy things from your normal Claude Code setup
+  blablador-cc setup                      store your key and choose a default model
+  blablador-cc models                     list the available models
+  blablador-cc status                     show the current configuration
+  blablador-cc doctor                     find problems
+  blablador-cc login, logout              replace or remove the key
+  blablador-cc import                     copy things from your normal Claude Code setup
 
 More help
-  blablador-code help <command>           for example: help models, help mcp
-  blablador-code help claude              all Claude Code options; they work here too`;
+  blablador-cc help <command>             for example: help models, help mcp
+  blablador-cc help claude                all Claude Code options; they work here too`;
 
 const COMMAND_HELP: Record<string, string> = {
-  setup: 'blablador-code setup\n\nStores your Blablador API key, lets you choose a default model, and sends one test request.\nRuns by itself the first time you start blablador-code.',
-  login: 'blablador-code login\n\nAsks for an API key (hidden), checks it with Blablador, and stores it. Replaces the stored key.\nIn scripts, pipe the key in: blablador-code login < keyfile',
-  logout: 'blablador-code logout\n\nRemoves the stored key from this computer. It does not revoke the key itself.',
-  models: 'blablador-code models [--refresh]\n\nLists the chat models Blablador offers right now, with their context size.\n\n  --refresh   ask Blablador again instead of using the list saved in the last 10 minutes',
-  status: 'blablador-code status\n\nShows the default model, where the key is stored, and where settings are kept.',
-  doctor: 'blablador-code doctor\n\nChecks Claude Code, your key and the connection, and sends one small test request.\nFor Claude Code\'s own check: blablador-code claude doctor',
-  import: 'blablador-code import [--replace] [all | names]\n\nCopies your personal CLAUDE.md, skills and MCP servers from your normal Claude Code setup\ninto Blablador sessions. Without names it shows a list to choose from. The originals are\nonly read, and later changes to them are not picked up.\n\n  --replace   overwrite things you imported before\n\nFor Claude Code\'s own command of this name: blablador-code claude import',
-  help: 'blablador-code help [command]\n\nShows help for blablador-code, one of its commands, or a Claude Code command.',
+  setup: 'blablador-cc setup\n\nStores your Blablador API key, lets you choose a default model, and sends one test request.\nRuns by itself the first time you start blablador-cc.',
+  login: 'blablador-cc login\n\nAsks for an API key (hidden), checks it with Blablador, and stores it. Replaces the stored key.\nIn scripts, pipe the key in: blablador-cc login < keyfile',
+  logout: 'blablador-cc logout\n\nRemoves the stored key from this computer. It does not revoke the key itself.',
+  models: 'blablador-cc models [--refresh]\n\nLists the chat models Blablador offers right now, with their context size.\n\n  --refresh   ask Blablador again instead of using the list saved in the last 10 minutes',
+  status: 'blablador-cc status\n\nShows the default model, where the key is stored, and where settings are kept.',
+  doctor: 'blablador-cc doctor\n\nChecks Claude Code, your key and the connection, and sends one small test request.\nFor Claude Code\'s own check: blablador-cc claude doctor',
+  import: 'blablador-cc import [--replace] [all | names]\n\nCopies your personal CLAUDE.md, skills and MCP servers from your normal Claude Code setup\ninto Blablador sessions. Without names it shows a list to choose from. The originals are\nonly read, and later changes to them are not picked up.\n\n  --replace   overwrite things you imported before\n\nFor Claude Code\'s own command of this name: blablador-cc claude import',
+  help: 'blablador-cc help [command]\n\nShows help for blablador-cc, one of its commands, or a Claude Code command.',
 };
 
 const ownVersion = (): string =>
@@ -57,7 +57,7 @@ const ownVersion = (): string =>
 
 function requireKey(): { key: string; source: string } {
   const k = readKey();
-  if (!k) throw new Error('No API key stored. Run `blablador-code setup` first.');
+  if (!k) throw new Error('No API key stored. Run `blablador-cc setup` first.');
   return k;
 }
 
@@ -114,7 +114,7 @@ async function setup(thenStart = false): Promise<number> {
   }
   say(`\nDefault model: ${config.model}\n`);
   const ok = await doctor(false);
-  if (ok === 0) say(thenStart ? '\nReady. Starting Claude Code...\n' : '\nReady. Start with: blablador-code');
+  if (ok === 0) say(thenStart ? '\nReady. Starting Claude Code...\n' : '\nReady. Start with: blablador-cc');
   return ok;
 }
 
@@ -124,7 +124,7 @@ async function doctor(pointer = true): Promise<number> {
   const version = claudeVersion();
   line(!!version && versionAtLeast(version, MIN_CLAUDE), version ? `Claude Code ${version} (needs ${MIN_CLAUDE} or later, tested up to ${TESTED_CLAUDE})` : 'Claude Code not found');
   const k = readKey();
-  line(!!k, k ? `API key from ${k.source}` : 'No API key: run `blablador-code login`');
+  line(!!k, k ? `API key from ${k.source}` : 'No API key: run `blablador-cc login`');
   if (!k) return 1;
   try {
     const { models } = await loadCatalog(k.key, { refresh: true }).then((r) => { if (r.stale) throw new Error(r.stale); return r; });
@@ -147,7 +147,7 @@ async function doctor(pointer = true): Promise<number> {
   } catch (e) {
     line(false, redact((e as Error).message, k.key));
   }
-  if (pointer) say('\nFor Claude Code\'s own check: blablador-code claude doctor');
+  if (pointer) say('\nFor Claude Code\'s own check: blablador-cc claude doctor');
   return failed ? 1 : 0;
 }
 
@@ -245,20 +245,20 @@ async function main(argv: string[]): Promise<number> {
     case '--help': case '-h': return help();
     case 'claude': return start(rest);
     case '--version': case '-v':
-      say(`blablador-code ${ownVersion()} (Claude Code ${claudeVersion() ?? 'not found'})`);
+      say(`blablador-cc ${ownVersion()} (Claude Code ${claudeVersion() ?? 'not found'})`);
       return 0;
     default: {
       const meant = argv.length === 1 ? suggest(cmd!, Object.keys(COMMAND_HELP)) : undefined;
-      if (meant) throw new Error(`"${cmd}" is not a command. Did you mean \`blablador-code ${meant}\`?\nTo send it as a message instead: blablador-code -- "${cmd}"`);
+      if (meant) throw new Error(`"${cmd}" is not a command. Did you mean \`blablador-cc ${meant}\`?\nTo send it as a message instead: blablador-cc -- "${cmd}"`);
       return start(argv);
     }
   }
 }
 
-// The reader may stop early, as in `blablador-code models | head`.
+// The reader may stop early, as in `blablador-cc models | head`.
 process.stdout.on('error', (e: NodeJS.ErrnoException) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
 
 main(process.argv.slice(2)).then(
   (code) => { process.exitCode = code; },
-  (e: unknown) => { note(`blablador-code: ${redact(e instanceof Error ? e.message : String(e))}`); process.exitCode = 1; },
+  (e: unknown) => { note(`blablador-cc: ${redact(e instanceof Error ? e.message : String(e))}`); process.exitCode = 1; },
 );

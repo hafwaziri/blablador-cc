@@ -32,7 +32,7 @@ const integer = (input: Input, name: string, fallback: number, max: number): num
 /** POST to the model API. A FormData body is sent as multipart, anything else as JSON. */
 async function request(route: string, body: unknown, signal: AbortSignal, timeoutMs: number): Promise<Response> {
   const k = readKey();
-  if (!k) throw new Error('No API key stored. Run `blablador-code setup`.');
+  if (!k) throw new Error('No API key stored. Run `blablador-cc setup`.');
   const form = body instanceof FormData;
   const r = await fetch(`${apiBase()}${route}`, {
     method: 'POST', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),

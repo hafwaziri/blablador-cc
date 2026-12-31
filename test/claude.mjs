@@ -46,7 +46,7 @@ async function session({ target, prompt = 'hello', args = [] } = {}) {
     reply(s, m.model, read ? { type: 'tool_use', id: 'toolu_1', name: 'Read', input: { file_path: target(home) } } : { type: 'text', text: 'all done' });
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const env = { ...process.env, BLABLADOR_CODE_HOME: config, BLABLADOR_BASE_URL: `http://127.0.0.1:${server.address().port}`, BLABLADOR_CODE_NO_KEYCHAIN: '1' };
+  const env = { ...process.env, BLABLADOR_CC_HOME: config, BLABLADOR_BASE_URL: `http://127.0.0.1:${server.address().port}`, BLABLADOR_CC_NO_KEYCHAIN: '1' };
   delete env.BLABLADOR_API_KEY;
   delete env.BLABLADOR_API_TOKEN;
   const out = await new Promise((resolve) => {

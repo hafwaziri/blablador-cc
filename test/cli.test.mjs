@@ -53,7 +53,7 @@ process.exit(7);
 function cli(args, { input = '', env = {} } = {}) {
   return new Promise((resolve) => {
     const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(BLABLADOR|ANTHROPIC|CLAUDE)/.test(k)));
-    const c = spawn(process.execPath, [CLI, ...args], { env: { ...clean, BLABLADOR_CODE_HOME: path.join(home, "it's cfg"), BLABLADOR_CODE_NO_KEYCHAIN: '1', BLABLADOR_BASE_URL: base, ...env } });
+    const c = spawn(process.execPath, [CLI, ...args], { env: { ...clean, BLABLADOR_CC_HOME: path.join(home, "it's cfg"), BLABLADOR_CC_NO_KEYCHAIN: '1', BLABLADOR_BASE_URL: base, ...env } });
     let out = '', err = '';
     c.stdout.on('data', (d) => { out += d; });
     c.stderr.on('data', (d) => { err += d; });
@@ -79,7 +79,7 @@ test('login validates, stores privately, logout removes', async () => {
 test('launch isolates Claude Code and hands over the key only through the helper', { skip: !posix }, async () => {
   const claude = fakeClaude();
   await cli(['login'], { input: KEY });
-  const r = await cli(['--model', 'kimi', '-p', 'hello world', '--verbose'], { env: { BLABLADOR_CODE_CLAUDE: claude, ANTHROPIC_API_KEY: 'sk-original', CLAUDE_CONFIG_DIR: '/elsewhere' } });
+  const r = await cli(['--model', 'kimi', '-p', 'hello world', '--verbose'], { env: { BLABLADOR_CC_CLAUDE: claude, ANTHROPIC_API_KEY: 'sk-original', CLAUDE_CONFIG_DIR: '/elsewhere' } });
   assert.equal(r.code, 7, r.err); // exit code is passed through
   const got = JSON.parse(r.out);
   assert.deepEqual(got.a.slice(3), ['--model', 'alias-kimi-k31-pro[1m]', '-p', 'hello world', '--verbose']);
@@ -91,7 +91,7 @@ test('launch isolates Claude Code and hands over the key only through the helper
 });
 
 test('a model saved in /model is used next time, and survives its removal', { skip: !posix }, async () => {
-  const env = { BLABLADOR_CODE_CLAUDE: fakeClaude() };
+  const env = { BLABLADOR_CC_CLAUDE: fakeClaude() };
   await cli(['login'], { input: KEY });
   fs.mkdirSync(cfg('claude'), { recursive: true });
   fs.writeFileSync(cfg('claude/settings.json'), '{"model":"alias-kimi-k31-pro[1m]"}');
@@ -128,7 +128,7 @@ test('the key is never sent to a redirect target or over plain HTTP', async () =
 });
 
 test('doctor passes against a healthy service and fails without a key', { skip: !posix }, async () => {
-  const env = { BLABLADOR_CODE_CLAUDE: fakeClaude() };
+  const env = { BLABLADOR_CC_CLAUDE: fakeClaude() };
   assert.equal((await cli(['doctor'], { env })).code, 1);
   await cli(['login'], { input: KEY });
   const r = await cli(['doctor'], { env });
@@ -136,7 +136,7 @@ test('doctor passes against a healthy service and fails without a key', { skip: 
 });
 
 test('help reaches both our commands and Claude Code, and never runs anything', { skip: !posix }, async () => {
-  const env = { BLABLADOR_CODE_CLAUDE: fakeClaude() };
+  const env = { BLABLADOR_CC_CLAUDE: fakeClaude() };
   const out = async (...a) => { const r = await cli(a, { env }); assert.equal(r.code, 0, r.err); return r.out; };
   assert.match(await out('--help'), /Choose a model/);
   assert.equal(await out('models', '--help'), await out('help', 'models'));
@@ -150,7 +150,7 @@ test('help reaches both our commands and Claude Code, and never runs anything', 
 });
 
 test('`claude` and `--` reach commands that share a name with ours', { skip: !posix }, async () => {
-  const env = { BLABLADOR_CODE_CLAUDE: fakeClaude() };
+  const env = { BLABLADOR_CC_CLAUDE: fakeClaude() };
   await cli(['login'], { input: KEY });
   for (const prefix of ['claude', '--']) assert.deepEqual(JSON.parse((await cli([prefix, 'doctor'], { env })).out).a.slice(3), ['doctor']);
   assert.deepEqual(JSON.parse((await cli(['fix the models page'], { env })).out).a.slice(3), ['fix the models page']);
@@ -159,14 +159,14 @@ test('`claude` and `--` reach commands that share a name with ours', { skip: !po
 test('a typo stops with a suggestion; no key in a script is a clear error', async () => {
   const r = await cli(['modles']);
   assert.equal(r.code, 1);
-  assert.match(r.err, /Did you mean `blablador-code models`/);
-  assert.match((await cli(['-p', 'hi'])).err, /No API key stored. Run `blablador-code setup`/);
+  assert.match(r.err, /Did you mean `blablador-cc models`/);
+  assert.match((await cli(['-p', 'hi'])).err, /No API key stored. Run `blablador-cc setup`/);
 });
 
 async function mcp(messages, env = {}, cwd = home) {
   const input = messages.map((m, i) => JSON.stringify({ jsonrpc: '2.0', ...(m.note ? {} : { id: i }), ...m })).join('\n') + '\n';
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^BLABLADOR/.test(k)));
-  const c = spawn(process.execPath, [CLI, 'mcp-server'], { cwd, env: { ...clean, BLABLADOR_CODE_HOME: cfg(''), BLABLADOR_CODE_NO_KEYCHAIN: '1', BLABLADOR_BASE_URL: base, BLABLADOR_SEARCH_URL: base, ...env } });
+  const c = spawn(process.execPath, [CLI, 'mcp-server'], { cwd, env: { ...clean, BLABLADOR_CC_HOME: cfg(''), BLABLADOR_CC_NO_KEYCHAIN: '1', BLABLADOR_BASE_URL: base, BLABLADOR_SEARCH_URL: base, ...env } });
   const want = messages.filter((m) => !m.note).length;
   const got = {};
   let buf = '';
@@ -225,7 +225,7 @@ test('MCP tools explain failures without a key and when rate limited', async () 
 });
 
 test('sessions load the MCP server unless tools are turned off', { skip: !posix }, async () => {
-  const env = { BLABLADOR_CODE_CLAUDE: fakeClaude() };
+  const env = { BLABLADOR_CC_CLAUDE: fakeClaude() };
   await cli(['login'], { input: KEY });
   const on = JSON.parse((await cli(['hi'], { env })).out).a;
   const conf = JSON.parse(fs.readFileSync(on[0].replace('--mcp-config=', ''), 'utf8'));
@@ -297,7 +297,7 @@ test('import copies chosen items, leaves the originals alone, and keeps existing
 });
 
 test('many sessions can start at the same moment', { skip: !posix }, async () => {
-  const env = { BLABLADOR_CODE_CLAUDE: fakeClaude() };
+  const env = { BLABLADOR_CC_CLAUDE: fakeClaude() };
   await cli(['login'], { input: KEY });
   await cli(['models']);
   const runs = await Promise.all(Array.from({ length: 12 }, (_, i) => cli(['--settings', `{"n":${i % 3}}`, 'hi'], { env })));
@@ -306,7 +306,7 @@ test('many sessions can start at the same moment', { skip: !posix }, async () =>
 
 test('a reader that stops early causes no error', { skip: !posix }, async () => {
   await cli(['login'], { input: KEY });
-  const c = spawn(process.execPath, [CLI, 'status'], { env: { ...process.env, BLABLADOR_CODE_HOME: path.join(home, "it's cfg"), BLABLADOR_CODE_NO_KEYCHAIN: '1', BLABLADOR_BASE_URL: base } });
+  const c = spawn(process.execPath, [CLI, 'status'], { env: { ...process.env, BLABLADOR_CC_HOME: path.join(home, "it's cfg"), BLABLADOR_CC_NO_KEYCHAIN: '1', BLABLADOR_BASE_URL: base } });
   c.stdout.destroy();
   let err = '';
   c.stderr.on('data', (d) => { err += d; });

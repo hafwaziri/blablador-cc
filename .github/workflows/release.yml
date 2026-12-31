@@ -22,6 +22,6 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
       - name: Publish, unless this version is already on npm
-        run: npm view "blablador-code@${TAG#v}" version || npm publish
+        run: npm view "blablador-cc@${TAG#v}" version || npm publish
         env:
           TAG: ${{ github.event.release.tag_name }}

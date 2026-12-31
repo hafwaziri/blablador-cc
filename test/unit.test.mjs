@@ -136,7 +136,7 @@ test('update notice asks npm once a day and ignores odd answers', async () => {
   const server = http.createServer((q, s) => { asked++; s.end(JSON.stringify({ version })); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const old = { ...process.env };
-  Object.assign(process.env, { BLABLADOR_CODE_HOME: home, BLABLADOR_CODE_REGISTRY: `http://127.0.0.1:${server.address().port}` });
+  Object.assign(process.env, { BLABLADOR_CC_HOME: home, BLABLADOR_CC_REGISTRY: `http://127.0.0.1:${server.address().port}` });
   const state = path.join(home, 'update.json');
   const settle = async (n) => { for (let i = 0; i < 100 && asked < n; i++) await sleep(20); await sleep(100); };
   try {

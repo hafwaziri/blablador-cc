@@ -1,6 +1,6 @@
 # Security
 
-Report vulnerabilities [privately on GitHub](https://github.com/hafwaziri/blablador-code/security/advisories/new), not in a public issue.
+Report vulnerabilities [privately on GitHub](https://github.com/hafwaziri/blablador-cc/security/advisories/new), not in a public issue.
 
 ## Your API key
 
@@ -8,7 +8,7 @@ The key is stored in the macOS keychain or the Linux Secret Service. If neither 
 
 If `BLABLADOR_API_KEY` or `BLABLADOR_API_TOKEN` is set, it is used instead.
 
-Claude Code gets the key by running `blablador-code token`, so it is not written to Claude Code's settings. It is sent only to `https://api.blablador.fz-juelich.de`, unless you change the address with `BLABLADOR_BASE_URL`.
+Claude Code gets the key by running `blablador-cc token`, so it is not written to Claude Code's settings. It is sent only to `https://api.blablador.fz-juelich.de`, unless you change the address with `BLABLADOR_BASE_URL`.
 
 Claude Code's Read tool can't open the key file, but a shell command you approve can. If the key may have leaked, [replace it](https://token.blablador.fz-juelich.de).
 
@@ -20,4 +20,4 @@ Claude Code's Read tool can't open the key file, but a shell command you approve
 
 ## Imported settings
 
-`blablador-code import` copies MCP server settings as they are, including any passwords or keys in them. The copy is readable only by you on Linux and macOS.
+`blablador-cc import` copies MCP server settings as they are, including any passwords or keys in them. The copy is readable only by you on Linux and macOS.

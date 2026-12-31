@@ -4,9 +4,9 @@ import path from 'node:path';
 
 export function configDir(): string {
   const { env } = process;
-  if (env.BLABLADOR_CODE_HOME) return path.resolve(env.BLABLADOR_CODE_HOME);
-  if (process.platform === 'win32' && env.APPDATA) return path.join(env.APPDATA, 'blablador-code');
-  return path.join(env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'blablador-code');
+  if (env.BLABLADOR_CC_HOME) return path.resolve(env.BLABLADOR_CC_HOME);
+  if (process.platform === 'win32' && env.APPDATA) return path.join(env.APPDATA, 'blablador-cc');
+  return path.join(env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'blablador-cc');
 }
 
 export const file = (name: string): string => path.join(configDir(), name);

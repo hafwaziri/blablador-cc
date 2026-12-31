@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { claudeDir, file, readJson, writePrivate } from './paths.js';
 import { cleanEnv, mergeSettings, type Session } from './session.js';
 
-const claudeBin = (): string => process.env.BLABLADOR_CODE_CLAUDE || 'claude';
+const claudeBin = (): string => process.env.BLABLADOR_CC_CLAUDE || 'claude';
 /** First version that applies the context limit to every unrecognized model id. */
 export const MIN_CLAUDE = '2.1.324';
 /** Newest version all tests were run with. */
