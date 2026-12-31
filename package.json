@@ -1,6 +1,6 @@
 {
   "name": "blablador-cc",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Run Claude Code on Helmholtz Blablador models, isolated from your normal Claude Code setup",
   "type": "module",
   "license": "MIT",

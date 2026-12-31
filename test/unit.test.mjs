@@ -9,6 +9,7 @@ import test from 'node:test';
 import { buildCatalog, resolveModel, explainStatus } from '../dist/catalog.js';
 import { DEFAULTS, PRESETS } from '../dist/config.js';
 import { redact } from '../dist/credentials.js';
+import { requestKey } from '../dist/keyrequest.js';
 import { parseArgs, versionAtLeast, withPermissionMode } from '../dist/launch.js';
 import { buildSession, cleanEnv, mergeSettings } from '../dist/session.js';
 import { suggest } from '../dist/suggest.js';
@@ -152,6 +153,40 @@ test('update notice asks npm once a day and ignores odd answers', async () => {
     assert.equal(JSON.parse(fs.readFileSync(state, 'utf8')).latest, '1.2.0');
   } finally {
     process.env = old;
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
+test('a key is collected after approval in the browser, and only from the expected site', async () => {
+  let polls = [], over = {}, asked;
+  const server = http.createServer(async (q, s) => {
+    let body = '';
+    for await (const c of q) body += c;
+    const send = (status, answer) => { s.writeHead(status); s.end(JSON.stringify(answer)); };
+    if (q.url.endsWith('/poll')) return send(...(JSON.parse(body).request_id === 'secret-id' ? polls.shift() : [400, {}]));
+    asked = JSON.parse(body);
+    send(201, { request_id: 'secret-id', user_code: 'WDJB-MJHT', approve_url: `${process.env.BLABLADOR_TOKEN_URL}/key-requests/WDJB-MJHT`, expires_in: 600, interval: 1, ...over });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  process.env.BLABLADOR_TOKEN_URL = `http://127.0.0.1:${server.address().port}`;
+  const shown = [], opened = [];
+  const get = () => requestKey((...a) => shown.push(a.join(' ')), (u) => opened.push(u));
+  try {
+    polls = [[200, { status: 'pending' }], [502, {}], [200, { status: 'approved', token: 'blablador-new' }]];
+    assert.equal(await get(), 'blablador-new');
+    assert.match(asked.name, /^blablador-cc \(.+\)$/);
+    assert.match(shown[0], /WDJB-MJHT$/);
+    assert.ok(!shown[0].includes('secret-id'));
+    polls = [[200, { status: 'denied' }]];
+    await assert.rejects(get(), /denied/);
+    polls = [[200, { status: 'expired' }]];
+    await assert.rejects(get(), /expired/);
+    opened.length = 0;
+    for (over of [{ approve_url: 'https://evil.example/x' }, { approve_url: 'file:///bin/sh' }, { user_code: 'A\u001b[31m' }]) await assert.rejects(get(), /unexpected/);
+    assert.equal(opened.length, 0);
+  } finally {
+    delete process.env.BLABLADOR_TOKEN_URL;
     server.closeAllConnections();
     server.close();
   }

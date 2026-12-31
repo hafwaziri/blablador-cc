@@ -4,6 +4,8 @@ Report vulnerabilities [privately on GitHub](https://github.com/hafwaziri/blabla
 
 ## Your API key
 
+`blablador-cc login` can request a key that you approve in your browser. Approve only if the code in the browser matches the one in your terminal.
+
 The key is stored in the macOS keychain or the Linux Secret Service. If neither is available, and always on Windows, it is saved as plain text in the config folder. On Linux and macOS, only your user can read that file.
 
 If `BLABLADOR_API_KEY` or `BLABLADOR_API_TOKEN` is set, it is used instead.

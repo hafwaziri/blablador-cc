@@ -8,12 +8,14 @@ It is not a coding tool of its own, and not affiliated with Anthropic or Forschu
 
 ## Install
 
-You need Node.js 22 or later, [Claude Code](https://code.claude.com/docs/en/setup) 2.1.324 or later, and a [Blablador API key](https://token.blablador.fz-juelich.de).
+You need Node.js 22 or later, [Claude Code](https://code.claude.com/docs/en/setup) 2.1.324 or later, and a Blablador account.
 
 ```bash
 npm install -g blablador-cc
 blablador-cc setup
 ```
+
+`setup` opens your browser, where you approve an API key for this computer. You can also paste a key you already have.
 
 To update, run `npm install -g blablador-cc@latest`. You'll see a notice when there is a new version.
 
@@ -98,6 +100,8 @@ If something else goes wrong, start with `blablador-cc doctor`.
 ## Privacy
 
 Your prompts, and the files and command output Claude Code reads, go to Blablador, which [says](https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_about/) it does not store them. Most models run in Jülich; `deepseek-v4.1-flash-at-hzdr` runs at HZDR.
+
+When you get a key through the browser, your computer's name is sent to Blablador, so you can recognise the key in [your list](https://token.blablador.fz-juelich.de).
 
 Some data goes elsewhere:
 

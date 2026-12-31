@@ -5,6 +5,7 @@ import { configFile, expandPreset, loadConfig, PRESETS } from './config.js';
 import { credentialsFile, deleteKey, readKey, redact, saveKey } from './credentials.js';
 import { claudeHelp, claudeVersion, keyCommand, launch, MIN_CLAUDE, parseArgs, savedModel, TESTED_CLAUDE, versionAtLeast, type Args } from './launch.js';
 import { findItems, pick } from './import.js';
+import { requestKey } from './keyrequest.js';
 import { serveMcp } from './mcp.js';
 import { claudeDir, configDir, writePrivate } from './paths.js';
 import { ask, askHidden } from './prompt.js';
@@ -43,7 +44,7 @@ More help
 
 const COMMAND_HELP: Record<string, string> = {
   setup: 'blablador-cc setup\n\nStores your Blablador API key, lets you choose a default model, and sends one test request.\nRuns by itself the first time you start blablador-cc.',
-  login: 'blablador-cc login\n\nAsks for an API key (hidden), checks it with Blablador, and stores it. Replaces the stored key.\nIn scripts, pipe the key in: blablador-cc login < keyfile',
+  login: 'blablador-cc login\n\nGets an API key through your browser, or lets you paste one, and stores it.\nReplaces the stored key.\nIn scripts, pipe the key in: blablador-cc login < keyfile',
   logout: 'blablador-cc logout\n\nRemoves the stored key from this computer. It does not revoke the key itself.',
   models: 'blablador-cc models [--refresh]\n\nLists the chat models Blablador offers right now, with their context size.\n\n  --refresh   ask Blablador again instead of using the list saved in the last 10 minutes',
   status: 'blablador-cc status\n\nShows the default model, where the key is stored, and where settings are kept.',
@@ -61,12 +62,20 @@ function requireKey(): { key: string; source: string } {
   return k;
 }
 
+async function browserKey(): Promise<string> {
+  try {
+    return await requestKey((url, code) => note(`\nCheck that your browser shows the code ${code}, then press Approve.\nIf no browser opens, go to ${url}\n\nWaiting (Ctrl-C to cancel)...`));
+  } catch (e) {
+    throw new Error(`${(e as Error).message}\nTry again, or create a key at ${TOKEN_URL} and paste it with \`blablador-cc login\`.`);
+  }
+}
+
 async function login(): Promise<string> {
-  if (process.stdin.isTTY) note(`Create a key at ${TOKEN_URL}\n`);
-  const key = (await askHidden('Paste your Blablador API key (hidden): ')).trim();
-  if (!key) throw new Error('No key entered.');
-  await fetchModels(key); // throws a readable error if the key is refused
-  const where = saveKey(key);
+  const pasted = (await askHidden('Press Enter to get an API key in your browser, or paste one here (hidden): ')).trim();
+  if (!pasted && !process.stdin.isTTY) throw new Error('No key entered.');
+  const key = pasted || await browserKey();
+  if (pasted) await fetchModels(key); // throws a readable error if the key is refused
+  const where = saveKey(key); // a key from the browser can be collected only once, so it is saved before anything else
   say(where === 'keychain' ? 'Key accepted and saved in your system keychain.'
     : `Key accepted and saved in ${credentialsFile()} (plain text, readable only by you).`);
   if (process.env.BLABLADOR_API_KEY || process.env.BLABLADOR_API_TOKEN) {

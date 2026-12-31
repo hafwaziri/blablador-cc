@@ -140,7 +140,7 @@ test('help reaches both our commands and Claude Code, and never runs anything', 
   const out = async (...a) => { const r = await cli(a, { env }); assert.equal(r.code, 0, r.err); return r.out; };
   assert.match(await out('--help'), /Choose a model/);
   assert.equal(await out('models', '--help'), await out('help', 'models'));
-  assert.match(await out('login', '-h'), /Asks for an API key/);
+  assert.match(await out('login', '-h'), /Gets an API key/);
   assert.equal(await out('help', 'claude'), 'CLAUDE HELP --help\n');
   assert.equal(await out('claude', '--help'), 'CLAUDE HELP --help\n');
   assert.equal(await out('--', '--help'), 'CLAUDE HELP --help\n');

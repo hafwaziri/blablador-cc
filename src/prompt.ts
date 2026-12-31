@@ -13,8 +13,8 @@ export async function askHidden(question: string): Promise<string> {
     for await (const chunk of stdin) text += chunk;
     return text.trim();
   }
+  stdin.setRawMode(true); // before asking, so that even a fast paste is hidden
   stderr.write(question);
-  stdin.setRawMode(true);
   stdin.setEncoding('utf8');
   stdin.resume();
   return new Promise((resolve, reject) => {
